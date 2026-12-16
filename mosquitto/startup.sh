@@ -60,11 +60,10 @@ MOSQUITTO_PID=$!
 
 # Cert watcher: when Let's Encrypt renews the TLS cert, send SIGHUP to mosquitto so
 # it reloads the new cert without dropping active MQTT connections.
-# Uses moved_to (Let's Encrypt renames files atomically into place) and close_write
-# as belt-and-braces. The while true loop self-heals if inotifywait fails transiently.
+# certbot re-points each symlink with unlink+symlink (a create event); the sleep lets all four settle before reloading.
 CERT_DIR="/etc/letsencrypt/live/locations.l42.eu"
 while true; do
-    inotifywait -e close_write,moved_to "$CERT_DIR" && kill -HUP "$MOSQUITTO_PID"
+    inotifywait -e create,moved_to,close_write "$CERT_DIR" && sleep 10 && kill -HUP "$MOSQUITTO_PID"
 done &
 
 # Wait for mosquitto to exit; propagates its exit code so Docker sees a non-zero
