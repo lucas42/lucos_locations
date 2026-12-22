@@ -10,8 +10,10 @@ RUN apk add --no-cache git
 RUN git clone --depth 1 --branch v2.15.3 https://github.com/owntracks/frontend.git .
 
 # Install dependencies including the antimeridian fix
-RUN npm install
-RUN npm install vue-leaflet-antimeridian@1.0.1
+# Our package-lock.json is upstream's plus the fix; regenerate it on any upstream version bump.
+RUN npm pkg set dependencies.vue-leaflet-antimeridian=1.0.1
+COPY package-lock.json ./
+RUN npm ci
 
 # Patch src/views/Map.vue to use the antimeridian-fixed LPolyline
 # We use a range-based sed to only remove LPolyline from the vue2-leaflet import block
