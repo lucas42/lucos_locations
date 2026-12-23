@@ -36,7 +36,7 @@ RUN node patch.cjs && rm patch.cjs
 RUN npm run build
 
 # Final stage
-FROM owntracks/frontend:2.15.3
+FROM nginx:1.31.11-alpine
 ARG VERSION
 ENV VERSION=$VERSION
 # Without this, info_server.py's diagnostic print()s are block-buffered and never reach docker logs
