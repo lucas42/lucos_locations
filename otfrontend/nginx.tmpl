@@ -9,6 +9,14 @@ http {
 	upstream oauth2proxy {
 		server ${OAUTH2_PROXY_HOST}:${OAUTH2_PROXY_PORT};
 	}
+	# Where oauth2-proxy sends the browser afterwards. $request_uri is the address the
+	# browser asked for, so /oauth2/ addresses would redirect to themselves forever.
+	map $request_uri $after_oauth2 {
+		default              $request_uri;
+		# Not the map, which would sign straight back in
+		~^/oauth2/sign_out   /oauth2/sign_in;
+		~^/oauth2/           /map/;
+	}
 	server {
 		listen ${LISTEN_PORT};
 		listen [::]:${LISTEN_PORT};
@@ -44,7 +52,7 @@ http {
 			proxy_set_header        X-Real-IP $remote_addr;
 			proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
 			proxy_set_header        X-Forwarded-Proto $http_x_forwarded_proto;
-			proxy_set_header        X-Auth-Request-Redirect $request_uri;
+			proxy_set_header        X-Auth-Request-Redirect $after_oauth2;
 		}
 
 		# owntracks/recorder's /api/0/kill deletes stored location history.
