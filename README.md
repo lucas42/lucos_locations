@@ -10,6 +10,13 @@ Uses [OwnTracks](https://owntracks.org/) to track locations from a smartphone.
 
 ## Running
 
+The MQTT broker mounts the certificate which `lucos_router` issues in production. Without the router running locally, create a self-signed one first:
+
+```bash
+docker volume create lucos_router_letsencrypt
+docker run --rm -v lucos_router_letsencrypt:/le alpine sh -c 'apk add -q openssl && mkdir -p /le/live/locations.l42.eu /le/archive/locations.l42.eu && cd /le/live/locations.l42.eu && openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj /CN=locations.l42.eu -keyout privkey.pem -out fullchain.pem && chgrp 1500 privkey.pem && chmod 640 privkey.pem'
+```
+
 `docker compose up --build`
 
 ## Environment Variables

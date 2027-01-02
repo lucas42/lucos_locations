@@ -131,7 +131,19 @@ services:
     volumes:
       - "mosquitto_data:/mosquitto/data"
       - "mosquitto_log:/mosquitto/log"
-      - "letsencrypt:/etc/letsencrypt"
+      # Only this service's certificate: both directories are needed, as live/ symlinks into archive/
+      - type: volume
+        source: letsencrypt
+        target: /etc/letsencrypt/live/locations.l42.eu
+        read_only: true
+        volume:
+          subpath: live/locations.l42.eu
+      - type: volume
+        source: letsencrypt
+        target: /etc/letsencrypt/archive/locations.l42.eu
+        read_only: true
+        volume:
+          subpath: archive/locations.l42.eu
 
 volumes:
   store:
