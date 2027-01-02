@@ -54,6 +54,17 @@ su -s /bin/sh mosquitto -c 'mosquitto_passwd -b /mosquitto/config/passwords "$1"
 su -s /bin/sh mosquitto -c 'mosquitto_passwd -b /mosquitto/config/passwords "$1" "$2"' su-arg0 "$OT_USERNAME" "$OT_PASSWORD"
 su -s /bin/sh mosquitto -c 'mosquitto_passwd -b /mosquitto/config/passwords "$1" "$2"' su-arg0 "$HEALTHCHECK_USERNAME" "$HEALTHCHECK_PASSWORD"
 
+# Least-privilege topic access; the healthcheck user has no entry, so it can connect but use no topics.
+cat > /mosquitto/config/acl <<ACL
+user ${RECORDER_USERNAME}
+topic read owntracks/#
+
+user ${OT_USERNAME}
+topic readwrite owntracks/${OT_USERNAME}/#
+ACL
+chown mosquitto:mosquitto /mosquitto/config/acl
+chmod 0600 /mosquitto/config/acl
+
 # Start mosquitto in the background so we can capture its PID for cert reload signals
 mosquitto -c /mosquitto/config/mosquitto.conf &
 MOSQUITTO_PID=$!

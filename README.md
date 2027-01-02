@@ -26,6 +26,6 @@ The following environment variables are used:
 * **OAUTH2_PROXY_COOKIE_SECRET** - Random secret oauth2-proxy uses to encrypt its session cookie
 * **OAUTH2_PROXY_COOKIE_SECURE** - Whether oauth2-proxy's cookie requires HTTPS. Defaults to `true`; set to `false` in development (plain `http://localhost`).
 
-Human map-UI paths (`/map`, `/owntracks/api/`, `/owntracks/ws/`, `/owntracks/view/`, `/owntracks/static/`, `/owntracks/utils/`) require an aithne login holding the `locations:read` scope, enforced by an `oauth2-proxy` sidecar. The device publish path (`/owntracks/pub`) and MQTT (`:8883`) stay on `OT_USERNAME`/`OT_PASSWORD` credential auth, since a phone can't do an interactive OIDC login.
+Human map-UI paths (`/map`, `/owntracks/api/`, `/owntracks/ws/`, `/owntracks/view/`, `/owntracks/static/`, `/owntracks/utils/`) require an aithne login holding the `locations:read` scope, enforced by an `oauth2-proxy` sidecar. The device publish path (`/owntracks/pub`) and MQTT (`:8883`) stay on `OT_USERNAME`/`OT_PASSWORD` credential auth, since a phone can't do an interactive OIDC login. The broker limits each user's topics: the recorder can only read `owntracks/#`, the device user can read and write only `owntracks/<OT_USERNAME>/#`, and the healthcheck user can only connect.
 
 Environment Variables are stored securely in [lucos_creds](https://github.com/lucas42/lucos_creds)
