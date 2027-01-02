@@ -1,7 +1,7 @@
 services:
   otrecorder:
     container_name: lucos_locations_otrecorder
-    image: owntracks/recorder
+    image: owntracks/recorder:1.0.7
     volumes:
       - store:/store
       - config:/config
@@ -50,7 +50,7 @@ services:
   # interactive OIDC login. See lucas42/lucos_locations#92.
   oauth2-proxy:
     container_name: lucos_locations_oauth2_proxy
-    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.3
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
     restart: always
     environment:
       - OAUTH2_PROXY_HTTP_ADDRESS=0.0.0.0:4180
